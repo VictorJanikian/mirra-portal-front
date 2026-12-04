@@ -1,6 +1,7 @@
 import { reactive, computed } from 'vue'
 import authService from '@/services/authService'
 import router from '@/router'
+import { forgetUser, identifyUser } from '@/services/analytics'
 import type { AuthResponse, User } from '@/types'
 
 interface AuthState {
@@ -21,6 +22,7 @@ export function useAuth() {
     state.token = data.Token.Value
     localStorage.setItem('mirra_token', data.Token.Value)
     localStorage.setItem('mirra_user', JSON.stringify(state.user))
+    identifyUser(state.user)
   }
 
   async function login(email: string, password: string): Promise<void> {
@@ -65,6 +67,7 @@ export function useAuth() {
     state.token = null
     localStorage.removeItem('mirra_token')
     localStorage.removeItem('mirra_user')
+    forgetUser()
     router.push({ name: 'Login' })
   }
 

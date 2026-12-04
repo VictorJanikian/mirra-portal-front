@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import schedulingService from '@/services/schedulingService'
 import configurationService from '@/services/configurationService'
+import { trackEvent } from '@/services/analytics'
 import type { Scheduling, SchedulingPayload } from '@/types'
 
 export function useSchedulings(configId: string | number) {
@@ -41,6 +42,7 @@ export function useSchedulings(configId: string | number) {
   async function create(payload: SchedulingPayload): Promise<Scheduling> {
     const { data } = await schedulingService.create(configId, payload)
     schedulings.value.push(data)
+    trackEvent('scheduling_created')
     return data
   }
 
@@ -48,6 +50,7 @@ export function useSchedulings(configId: string | number) {
     const { data } = await schedulingService.update(configId, schedulingId, payload)
     const index = schedulings.value.findIndex(s => s.Id === schedulingId)
     if (index !== -1) schedulings.value[index] = data
+    trackEvent('scheduling_updated')
     return data
   }
 

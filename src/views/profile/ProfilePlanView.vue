@@ -90,6 +90,7 @@
 import { defineComponent } from 'vue'
 import { useSubscription } from '@/composables/useSubscription'
 import type { SubscriptionPlan } from '@/types'
+import { trackEvent } from '@/services/analytics'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
 
 import flagVisa from '@/assets/icons/flag-visa.svg'
@@ -136,6 +137,7 @@ export default defineComponent({
       return (cents % 100).toString().padStart(2, '0')
     },
     handlePlanAction(plan: SubscriptionPlan): void {
+      trackEvent('upgrade_clicked')
       if (this.isOnFreePlan) {
         if (plan.PaymentLink) {
           window.open(plan.PaymentLink, '_blank', 'noopener')
