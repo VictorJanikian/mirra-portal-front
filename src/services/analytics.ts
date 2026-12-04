@@ -41,36 +41,44 @@ function appendScript(src: string): void {
   document.head.appendChild(script)
 }
 
-function googleConsentState(consent: AnalyticsConsent | null): Record<string, AnalyticsConsent> {
+// EEA, UK and Switzerland require opt-in before analytics cookies; everywhere else they are on until the user declines
+const OPT_IN_REGIONS = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT',
+  'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO',
+  'GB', 'CH'
+]
+
+function googleConsentState(analyticsStorage: AnalyticsConsent): Record<string, AnalyticsConsent> {
   return {
-    analytics_storage: consent === 'granted' ? 'granted' : 'denied',
+    analytics_storage: analyticsStorage,
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied'
   }
 }
 
-function sendClarityConsent(consent: AnalyticsConsent | null): void {
-  clarity('consentv2', {
-    ad_Storage: 'denied',
-    analytics_Storage: consent === 'granted' ? 'granted' : 'denied'
-  })
-}
-
 function loadTagManager(containerId: string, consent: AnalyticsConsent | null): void {
   window.dataLayer = window.dataLayer || []
-  gtag('consent', 'default', googleConsentState(consent))
+  gtag('consent', 'default', googleConsentState(consent ?? 'granted'))
+  if (consent === null) {
+    gtag('consent', 'default', { ...googleConsentState('denied'), region: OPT_IN_REGIONS })
+  }
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
   appendScript(`https://www.googletagmanager.com/gtm.js?id=${containerId}`)
 }
 
+// Without an explicit consent call, Clarity itself keeps cookies off in opt-in regions
 function loadClarity(projectId: string, consent: AnalyticsConsent | null): void {
   const queue: CommandQueue = function (...args: unknown[]) {
     (queue.q = queue.q || []).push(args)
   }
   window.clarity = window.clarity || queue
   appendScript(`https://www.clarity.ms/tag/${projectId}`)
-  sendClarityConsent(consent)
+  if (consent === 'granted') grantClarityConsent()
+}
+
+function grantClarityConsent(): void {
+  clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })
 }
 
 export function getStoredConsent(): AnalyticsConsent | null {
@@ -89,11 +97,15 @@ export function saveConsent(consent: AnalyticsConsent): void {
     // Without storage the banner simply shows again on the next visit
   }
   gtag('consent', 'update', googleConsentState(consent))
-  sendClarityConsent(consent)
+  if (consent === 'granted') {
+    grantClarityConsent()
+  } else {
+    clarity('stop')
+  }
 }
 
 export function identifyUser(user: User): void {
-  clarity('identify', String(user.Id), undefined, undefined, user.Name)
+  clarity('identify', String(user.Id), undefined, undefined, `${user.Name} (#${user.Id})`)
   // Asks Clarity to keep this session's recording even if it ever starts sampling traffic
   clarity('upgrade', 'authenticated')
   window.dataLayer?.push({ event: 'user_identified', user_id: String(user.Id) })
@@ -111,6 +123,6 @@ export function trackEvent(name: AnalyticsEvent): void {
 export function initAnalytics(currentUser: User | null): void {
   const consent = getStoredConsent()
   if (TAG_MANAGER_CONTAINER_ID) loadTagManager(TAG_MANAGER_CONTAINER_ID, consent)
-  if (CLARITY_PROJECT_ID) loadClarity(CLARITY_PROJECT_ID, consent)
+  if (CLARITY_PROJECT_ID && consent !== 'denied') loadClarity(CLARITY_PROJECT_ID, consent)
   if (currentUser) identifyUser(currentUser)
 }
