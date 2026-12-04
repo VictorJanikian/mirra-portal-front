@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import configurationService from '@/services/configurationService'
+import { trackEvent } from '@/services/analytics'
 import type { Configuration, ConfigurationCreatePayload, ConfigurationUpdatePayload } from '@/types'
 
 const configurations = ref<Configuration[]>([])
@@ -24,6 +25,7 @@ export function useConfigurations() {
   async function create(payload: ConfigurationCreatePayload): Promise<Configuration> {
     const { data } = await configurationService.create(payload)
     configurations.value.push(data)
+    trackEvent('configuration_created')
     return data
   }
 
@@ -52,6 +54,7 @@ export function useConfigurations() {
     const { data } = await configurationService.startInstagram()
     const url = data?.redirectUrl || data?.RedirectUrl
     if (!url) throw new Error('Failed to start the Instagram connection')
+    trackEvent('instagram_connect_started')
     window.location.href = url
   }
 

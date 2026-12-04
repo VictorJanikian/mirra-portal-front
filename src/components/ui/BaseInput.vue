@@ -12,6 +12,7 @@
       :placeholder="placeholder"
       :disabled="disabled"
       :maxlength="maxlength"
+      :data-clarity-mask="type === 'password' ? 'true' : undefined"
       class="form-field__input"
       :class="{ 'form-field__input--error': error }"
     />
