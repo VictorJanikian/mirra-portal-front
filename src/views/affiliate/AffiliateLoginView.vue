@@ -42,7 +42,7 @@ export default defineComponent({
       email: '',
       password: '',
       loading: false,
-      serverError: (this.$route.query.error as string) || '',
+      serverError: (history.state?.socialLoginError as string) || '',
       errors: { email: '', password: '' }
     }
   },

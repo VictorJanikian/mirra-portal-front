@@ -21,7 +21,7 @@ export default defineComponent({
       await useAffiliateAuth().socialLogin(provider, idToken, nonce)
     } catch (e: unknown) {
       const error = extractErrorMessage(e, 'Social sign in failed. Please try again.')
-      this.$router.replace({ name: 'AffiliateLogin', query: { error } })
+      this.$router.replace({ name: 'AffiliateLogin', state: { socialLoginError: error } })
     }
   }
 })

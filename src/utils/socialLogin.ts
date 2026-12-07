@@ -71,12 +71,13 @@ export function completeSocialLogin(fragment: string): SocialLoginResult {
   sessionStorage.removeItem(PENDING_LOGIN_KEY)
 
   const params = new URLSearchParams(fragment.replace(/^#/, ''))
-  const error = params.get('error_description') || params.get('error')
-  if (error) throw new Error(error)
+  if (!pending || params.get('state') !== pending.state) {
+    throw new Error('The sign-in session is invalid or has expired. Please try again.')
+  }
 
   const idToken = params.get('id_token')
-  if (!pending || !idToken || params.get('state') !== pending.state) {
-    throw new Error('The sign-in session is invalid or has expired. Please try again.')
+  if (params.get('error') || !idToken) {
+    throw new Error('Social sign in was cancelled or failed. Please try again.')
   }
 
   return { provider: pending.provider, idToken, nonce: pending.nonce }
