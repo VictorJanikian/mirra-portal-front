@@ -45,6 +45,10 @@
     <p class="auth-link">
       Already have an account? <router-link :to="{ path: '/login', query: $route.query }">Sign In</router-link>
     </p>
+
+    <p class="auth-affiliate-link">
+      Want to earn by referring Mirra AI? <router-link :to="{ name: 'AffiliateLogin' }">Join our affiliate program</router-link>
+    </p>
   </AuthCard>
 </template>
 
@@ -58,6 +62,7 @@ import { useAuth } from '@/composables/useAuth'
 import { isValidEmail, isValidPassword } from '@/utils/validators'
 import { COUNTRIES } from '@/constants/countries'
 import type { SelectOption } from '@/types'
+import { getRememberedReferralCode } from '@/utils/referralCode'
 
 interface RegisterErrors {
   name: string
@@ -102,7 +107,7 @@ export default defineComponent({
       this.serverError = ''
       try {
         const { register } = useAuth()
-        const referralCode = this.$route.query.referralCode as string | undefined
+        const referralCode = getRememberedReferralCode()
         await register(this.name, this.email, this.password, this.country, referralCode)
       } catch (e: unknown) {
         const err = e as { response?: { data?: { Message?: string } | string } }
@@ -159,6 +164,24 @@ export default defineComponent({
 }
 
 .auth-link a:hover {
+  color: var(--color-primary-hover);
+}
+.auth-affiliate-link {
+  text-align: center;
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+.auth-affiliate-link a {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-affiliate-link a:hover {
   color: var(--color-primary-hover);
 }
 </style>
