@@ -34,6 +34,7 @@ export interface AffiliateAuthResponse extends Affiliate {
 /** Body of POST /api/affiliate/social-login when it answers 202: the e-mail still has to be confirmed. */
 export interface AffiliateActivationRequired {
   Email: string
+  ExternalLoginTicket: string
 }
 
 export interface ReferredCustomer {

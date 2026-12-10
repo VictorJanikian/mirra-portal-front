@@ -2,9 +2,13 @@ import { reactive, computed } from 'vue'
 import affiliateService from '@/services/affiliateService'
 import { AFFILIATE_TOKEN_KEY, AFFILIATE_USER_KEY } from '@/services/affiliateApi'
 import router from '@/router'
-import type { Affiliate, AffiliateAuthResponse, SocialLoginProvider } from '@/types'
+import type { Affiliate, AffiliateActivationRequired, AffiliateAuthResponse, SocialLoginProvider } from '@/types'
 
 const HTTP_ACCEPTED = 202
+
+// Vínculo de conta social aguardando a confirmação do código por e-mail. Fica na sessão do navegador
+// (e não na URL) para que só quem fez o login social consiga concluir o vínculo.
+const PENDING_EXTERNAL_LOGIN_KEY = 'mirra_affiliate_pending_external_login'
 
 interface AffiliateAuthState {
   affiliate: Affiliate | null
@@ -35,7 +39,9 @@ export function useAffiliateAuth() {
   async function socialLogin(provider: SocialLoginProvider, idToken: string, nonce: string): Promise<void> {
     const { status, data } = await affiliateService.socialLogin(provider, idToken, nonce)
     if (status === HTTP_ACCEPTED) {
-      router.push({ name: 'AffiliateActivate', query: { email: data.Email } })
+      const { Email, ExternalLoginTicket } = data as AffiliateActivationRequired
+      sessionStorage.setItem(PENDING_EXTERNAL_LOGIN_KEY, ExternalLoginTicket)
+      router.push({ name: 'AffiliateActivate', query: { email: Email } })
       return
     }
     startSession(data as AffiliateAuthResponse)
@@ -43,11 +49,14 @@ export function useAffiliateAuth() {
 
   async function register(name: string, email: string, password: string): Promise<void> {
     await affiliateService.register(name, email, password)
+    sessionStorage.removeItem(PENDING_EXTERNAL_LOGIN_KEY)
     router.push({ name: 'AffiliateActivate', query: { email } })
   }
 
   async function activate(email: string, code: string): Promise<void> {
-    const { data } = await affiliateService.activate(email, code)
+    const externalLoginTicket = sessionStorage.getItem(PENDING_EXTERNAL_LOGIN_KEY) || undefined
+    const { data } = await affiliateService.activate(email, code, externalLoginTicket)
+    sessionStorage.removeItem(PENDING_EXTERNAL_LOGIN_KEY)
     startSession(data)
   }
 

@@ -7,8 +7,8 @@ export default {
     return affiliateApi.post('/api/affiliate/register', { Name: name, Email: email, Password: password })
   },
 
-  activate(email: string, code: string): Promise<AxiosResponse<AffiliateAuthResponse>> {
-    return affiliateApi.post('/api/affiliate/activate', { Email: email, Code: code })
+  activate(email: string, code: string, externalLoginTicket?: string): Promise<AxiosResponse<AffiliateAuthResponse>> {
+    return affiliateApi.post('/api/affiliate/activate', { Email: email, Code: code, ExternalLoginTicket: externalLoginTicket })
   },
 
   login(email: string, password: string): Promise<AxiosResponse<AffiliateAuthResponse>> {
