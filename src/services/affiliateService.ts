@@ -1,6 +1,6 @@
 import affiliateApi from './affiliateApi'
 import type { AxiosResponse } from 'axios'
-import type { Affiliate, AffiliateAuthResponse, ReferredCustomer, SocialLoginProvider } from '@/types'
+import type { Affiliate, AffiliateActivationRequired, AffiliateAuthResponse, ReferredCustomer, SocialLoginProvider } from '@/types'
 
 export default {
   register(name: string, email: string, password: string): Promise<AxiosResponse<Affiliate>> {
@@ -15,7 +15,7 @@ export default {
     return affiliateApi.post('/api/affiliate/login', { Email: email, Password: password })
   },
 
-  socialLogin(provider: SocialLoginProvider, idToken: string, nonce: string): Promise<AxiosResponse<AffiliateAuthResponse>> {
+  socialLogin(provider: SocialLoginProvider, idToken: string, nonce: string): Promise<AxiosResponse<AffiliateAuthResponse | AffiliateActivationRequired>> {
     return affiliateApi.post('/api/affiliate/social-login', { Provider: provider, IdToken: idToken, Nonce: nonce })
   },
 

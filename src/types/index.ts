@@ -31,6 +31,11 @@ export interface AffiliateAuthResponse extends Affiliate {
   Token: AuthToken
 }
 
+/** Body of POST /api/affiliate/social-login when it answers 202: the e-mail still has to be confirmed. */
+export interface AffiliateActivationRequired {
+  Email: string
+}
+
 export interface ReferredCustomer {
   Name: string
   MaskedEmail: string

@@ -4,6 +4,8 @@ import { AFFILIATE_TOKEN_KEY, AFFILIATE_USER_KEY } from '@/services/affiliateApi
 import router from '@/router'
 import type { Affiliate, AffiliateAuthResponse, SocialLoginProvider } from '@/types'
 
+const HTTP_ACCEPTED = 202
+
 interface AffiliateAuthState {
   affiliate: Affiliate | null
   token: string | null
@@ -31,8 +33,12 @@ export function useAffiliateAuth() {
   }
 
   async function socialLogin(provider: SocialLoginProvider, idToken: string, nonce: string): Promise<void> {
-    const { data } = await affiliateService.socialLogin(provider, idToken, nonce)
-    startSession(data)
+    const { status, data } = await affiliateService.socialLogin(provider, idToken, nonce)
+    if (status === HTTP_ACCEPTED) {
+      router.push({ name: 'AffiliateActivate', query: { email: data.Email } })
+      return
+    }
+    startSession(data as AffiliateAuthResponse)
   }
 
   async function register(name: string, email: string, password: string): Promise<void> {
