@@ -16,6 +16,36 @@ export interface AuthResponse extends User {
   Token: AuthToken
 }
 
+// ─── Affiliate ─────────────────────────────────────────────
+
+export type SocialLoginProvider = 'Google' | 'Microsoft'
+
+export interface Affiliate {
+  Id: number
+  Name: string
+  Email: string
+  ReferralCode: string
+}
+
+export interface AffiliateAuthResponse extends Affiliate {
+  Token: AuthToken
+}
+
+/** Body of POST /api/affiliate/social-login when it answers 202: the e-mail still has to be confirmed. */
+export interface AffiliateActivationRequired {
+  Email: string
+  ExternalLoginTicket: string
+}
+
+export interface ReferredCustomer {
+  Name: string
+  MaskedEmail: string
+  SubscriptionPlanId: number
+  SubscriptionPlanName: string
+  SubscriptionStatusName: string
+  SignedUpAt: string | null
+}
+
 // ─── Scheduling ────────────────────────────────────────────
 
 /** Shared by every platform. */
@@ -200,5 +230,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     guest?: boolean
+    requiresAffiliateAuth?: boolean
+    affiliateGuest?: boolean
   }
 }

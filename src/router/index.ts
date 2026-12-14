@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { rememberReferralCode, REFERRAL_CODE_QUERY_PARAM } from '@/utils/referralCode'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -30,6 +31,35 @@ const routes: RouteRecordRaw[] = [
     name: 'ResetPassword',
     component: () => import('@/views/ResetPasswordView.vue'),
     meta: { guest: true }
+  },
+  {
+    path: '/affiliate/login',
+    name: 'AffiliateLogin',
+    component: () => import('@/views/affiliate/AffiliateLoginView.vue'),
+    meta: { affiliateGuest: true }
+  },
+  {
+    path: '/affiliate/register',
+    name: 'AffiliateRegister',
+    component: () => import('@/views/affiliate/AffiliateRegisterView.vue'),
+    meta: { affiliateGuest: true }
+  },
+  {
+    path: '/affiliate/activate',
+    name: 'AffiliateActivate',
+    component: () => import('@/views/affiliate/AffiliateActivateView.vue'),
+    meta: { affiliateGuest: true }
+  },
+  {
+    path: '/affiliate/callback',
+    name: 'AffiliateSocialCallback',
+    component: () => import('@/views/affiliate/AffiliateSocialCallbackView.vue')
+  },
+  {
+    path: '/affiliate',
+    name: 'AffiliateDashboard',
+    component: () => import('@/views/affiliate/AffiliateDashboardView.vue'),
+    meta: { requiresAffiliateAuth: true }
   },
   {
     path: '/',
@@ -102,9 +132,16 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('mirra_token')
+  rememberReferralCode(to.query[REFERRAL_CODE_QUERY_PARAM])
 
-  if (to.meta.requiresAuth && !token) {
+  const token = localStorage.getItem('mirra_token')
+  const affiliateToken = localStorage.getItem('mirra_affiliate_token')
+
+  if (to.meta.requiresAffiliateAuth && !affiliateToken) {
+    next({ name: 'AffiliateLogin' })
+  } else if (to.meta.affiliateGuest && affiliateToken) {
+    next({ name: 'AffiliateDashboard' })
+  } else if (to.meta.requiresAuth && !token) {
     next({ name: 'Login', query: { redirect: to.fullPath } })
   } else if (to.meta.guest && token) {
     next({ name: 'Home' })
