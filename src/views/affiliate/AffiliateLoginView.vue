@@ -61,7 +61,7 @@ export default defineComponent({
       try {
         await useAffiliateAuth().login(this.email, this.password)
       } catch (e: unknown) {
-        this.serverError = extractErrorMessage(e, 'Sign in failed. Please check your credentials.')
+        this.serverError = extractErrorMessage(e, 'We could not sign you in right now. Please try again in a few minutes.')
       } finally {
         this.loading = false
       }
