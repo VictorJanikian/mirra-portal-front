@@ -36,6 +36,10 @@
     <p class="auth-link">
       Don't have an account? <router-link :to="{ path: '/register', query: $route.query }">Sign Up</router-link>
     </p>
+
+    <p class="auth-affiliate-link">
+      Are you an affiliate? <router-link :to="{ name: 'AffiliateLogin' }">Access the affiliate program</router-link>
+    </p>
   </AuthCard>
 </template>
 
@@ -156,6 +160,24 @@ export default defineComponent({
 }
 
 .auth-link a:hover {
+  color: var(--color-primary-hover);
+}
+.auth-affiliate-link {
+  text-align: center;
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--font-size-xs);
+  color: var(--color-gray-500);
+}
+
+.auth-affiliate-link a {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-affiliate-link a:hover {
   color: var(--color-primary-hover);
 }
 </style>
