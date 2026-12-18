@@ -52,8 +52,8 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/affiliate/callback',
-    name: 'AffiliateSocialCallback',
-    component: () => import('@/views/affiliate/AffiliateSocialCallbackView.vue')
+    name: 'SocialCallback',
+    component: () => import('@/views/SocialCallbackView.vue')
   },
   {
     path: '/affiliate',

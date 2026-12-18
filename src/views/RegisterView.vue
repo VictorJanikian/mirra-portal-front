@@ -42,6 +42,8 @@
       </BaseButton>
     </form>
 
+    <SocialLoginButtons account="customer" />
+
     <p class="auth-link">
       Already have an account? <router-link :to="{ path: '/login', query: $route.query }">Sign In</router-link>
     </p>
@@ -55,6 +57,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import AuthCard from '@/components/auth/AuthCard.vue'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -73,7 +76,7 @@ interface RegisterErrors {
 
 export default defineComponent({
   name: 'RegisterView',
-  components: { AuthCard, BaseInput, BaseSelect, BaseButton },
+  components: { AuthCard, SocialLoginButtons, BaseInput, BaseSelect, BaseButton },
   data() {
     return {
       name: '',

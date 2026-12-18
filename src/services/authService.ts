@@ -1,6 +1,6 @@
 import api from './api'
 import type { AxiosResponse } from 'axios'
-import type { AuthResponse } from '@/types'
+import type { AuthResponse, SocialLoginPending, SocialLoginProvider } from '@/types'
 
 export default {
   login(email: string, password: string): Promise<AxiosResponse<AuthResponse>> {
@@ -13,8 +13,12 @@ export default {
     return api.post('/api/account/register', payload)
   },
 
-  activate(email: string, code: string): Promise<AxiosResponse<AuthResponse>> {
-    return api.post('/api/account/activate', { Email: email, Code: code })
+  socialLogin(provider: SocialLoginProvider, idToken: string, nonce: string, country?: string, referralCode?: string): Promise<AxiosResponse<AuthResponse | SocialLoginPending>> {
+    return api.post('/api/account/social-login', { Provider: provider, IdToken: idToken, Nonce: nonce, Country: country, ReferralCode: referralCode })
+  },
+
+  activate(email: string, code: string, externalLoginTicket?: string): Promise<AxiosResponse<AuthResponse>> {
+    return api.post('/api/account/activate', { Email: email, Code: code, ExternalLoginTicket: externalLoginTicket })
   },
 
   forgotPassword(email: string): Promise<AxiosResponse<void>> {
