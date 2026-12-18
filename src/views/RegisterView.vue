@@ -168,8 +168,8 @@ export default defineComponent({
 }
 .auth-affiliate-link {
   text-align: center;
-  margin-top: var(--spacing-md);
-  padding-top: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
   border-top: 1px solid var(--color-gray-200);
   font-size: var(--font-size-xs);
   color: var(--color-gray-500);
