@@ -46,7 +46,7 @@ function randomValue(): string {
 }
 
 // Única URL de retorno cadastrada no Google e na Microsoft, usada por clientes e afiliados.
-// Quem iniciou o login fica registrado no PendingSocialLogin.
+// Quem iniciou o login fica registrado no PendingSocialLogin, e é isso (não a URL) que define para onde a pessoa vai.
 function callbackUrl(): string {
   return `${window.location.origin}/affiliate/callback`
 }

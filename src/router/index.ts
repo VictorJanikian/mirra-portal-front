@@ -53,7 +53,14 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/affiliate/callback',
     name: 'SocialCallback',
+    alias: '/auth/callback',
     component: () => import('@/views/SocialCallbackView.vue')
+  },
+  {
+    path: '/connect/wordpress',
+    name: 'WordpressConnect',
+    component: () => import('@/views/WordpressConnectView.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/affiliate',

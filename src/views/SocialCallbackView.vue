@@ -77,7 +77,8 @@ export default defineComponent({
   },
   methods: {
     removeTokenFromUrl(): void {
-      history.replaceState(history.state, '', window.location.pathname)
+      const path = this.account === 'affiliate' ? window.location.pathname : '/auth/callback'
+      history.replaceState(history.state, '', path)
     },
     async signInCustomer(): Promise<void> {
       const outcome = await useAuth().socialLogin(this.socialLoginResult as SocialLoginResult, {

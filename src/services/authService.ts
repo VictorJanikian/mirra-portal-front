@@ -21,6 +21,10 @@ export default {
     return api.post('/api/account/activate', { Email: email, Code: code, ExternalLoginTicket: externalLoginTicket })
   },
 
+  createWordpressLoginCode(codeChallenge: string): Promise<AxiosResponse<{ Code: string }>> {
+    return api.post('/api/account/wordpress-login/code', { CodeChallenge: codeChallenge })
+  },
+
   forgotPassword(email: string): Promise<AxiosResponse<void>> {
     return api.post('/api/account/forgot-password', { Email: email })
   },
