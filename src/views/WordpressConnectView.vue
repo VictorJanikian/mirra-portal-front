@@ -9,7 +9,7 @@
 
       <div class="auth-form">
         <p class="connect-warning">
-          It will be able to view and manage your schedules. Only continue if this is your site and you started
+          It will have access to your Mirra AI account, including your schedules. Only continue if this is your site and you started
           this sign in from its WordPress admin.
         </p>
 
