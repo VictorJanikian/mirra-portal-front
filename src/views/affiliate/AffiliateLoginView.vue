@@ -13,7 +13,7 @@
       <BaseButton type="submit" :loading="loading" block>Sign In</BaseButton>
     </form>
 
-    <SocialLoginButtons />
+    <SocialLoginButtons account="affiliate" />
 
     <p class="auth-link">
       Not an affiliate yet? <router-link :to="{ name: 'AffiliateRegister' }">Join the program</router-link>

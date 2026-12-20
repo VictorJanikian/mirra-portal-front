@@ -16,9 +16,18 @@ export interface AuthResponse extends User {
   Token: AuthToken
 }
 
-// ─── Affiliate ─────────────────────────────────────────────
-
 export type SocialLoginProvider = 'Google' | 'Microsoft'
+
+export type SocialLoginAccount = 'customer' | 'affiliate'
+
+/** Body of POST /api/account/social-login when it answers 202: the sign-in still needs one more step. */
+export interface SocialLoginPending {
+  NextStep: 'CountryRequired' | 'EmailActivationRequired'
+  Email: string
+  ExternalLoginTicket: string | null
+}
+
+// ─── Affiliate ─────────────────────────────────────────────
 
 export interface Affiliate {
   Id: number

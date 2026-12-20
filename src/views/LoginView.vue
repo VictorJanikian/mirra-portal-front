@@ -33,6 +33,8 @@
       </BaseButton>
     </form>
 
+    <SocialLoginButtons account="customer" />
+
     <p class="auth-link">
       Don't have an account? <router-link :to="{ path: '/register', query: $route.query }">Sign Up</router-link>
     </p>
@@ -46,6 +48,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import AuthCard from '@/components/auth/AuthCard.vue'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { useAuth } from '@/composables/useAuth'
@@ -58,13 +61,13 @@ interface LoginErrors {
 
 export default defineComponent({
   name: 'LoginView',
-  components: { AuthCard, BaseInput, BaseButton },
+  components: { AuthCard, SocialLoginButtons, BaseInput, BaseButton },
   data() {
     return {
       email: '',
       password: '',
       loading: false,
-      serverError: '',
+      serverError: (history.state?.socialLoginError as string) || '',
       errors: { email: '', password: '' } as LoginErrors
     }
   },

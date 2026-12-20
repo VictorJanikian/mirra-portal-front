@@ -1,6 +1,6 @@
-import type { SocialLoginProvider } from '@/types'
+import type { SocialLoginAccount, SocialLoginProvider } from '@/types'
 
-const PENDING_LOGIN_KEY = 'mirra_affiliate_social_login'
+const PENDING_LOGIN_KEY = 'mirra_social_login'
 
 interface ProviderSettings {
   authorizeUrl: string
@@ -9,6 +9,8 @@ interface ProviderSettings {
 }
 
 interface PendingSocialLogin {
+  account: SocialLoginAccount
+  redirect?: string
   provider: SocialLoginProvider
   state: string
   nonce: string
@@ -43,15 +45,17 @@ function randomValue(): string {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
+// Única URL de retorno cadastrada no Google e na Microsoft, usada por clientes e afiliados.
+// Quem iniciou o login fica registrado no PendingSocialLogin, e é isso (não a URL) que define para onde a pessoa vai.
 function callbackUrl(): string {
   return `${window.location.origin}/affiliate/callback`
 }
 
 // Fluxo OpenID Connect implícito (response_type=id_token): o provedor devolve o id_token no fragmento da URL
 // e a API valida assinatura, audiência e nonce. Assim não precisamos de SDKs dos provedores nem de client secret.
-export function startSocialLogin(provider: SocialLoginProvider): void {
+export function startSocialLogin(provider: SocialLoginProvider, account: SocialLoginAccount, redirect?: string): void {
   const settings = PROVIDERS[provider]
-  const pending: PendingSocialLogin = { provider, state: randomValue(), nonce: randomValue() }
+  const pending: PendingSocialLogin = { account, redirect, provider, state: randomValue(), nonce: randomValue() }
   sessionStorage.setItem(PENDING_LOGIN_KEY, JSON.stringify(pending))
 
   const params = new URLSearchParams({
@@ -66,8 +70,17 @@ export function startSocialLogin(provider: SocialLoginProvider): void {
   window.location.assign(`${settings.authorizeUrl}?${params.toString()}`)
 }
 
+function readPendingLogin(): PendingSocialLogin | null {
+  return JSON.parse(sessionStorage.getItem(PENDING_LOGIN_KEY) || 'null')
+}
+
+export function getSocialLoginOrigin(): { account: SocialLoginAccount, redirect?: string } {
+  const pending = readPendingLogin()
+  return { account: pending?.account || 'customer', redirect: pending?.redirect }
+}
+
 export function completeSocialLogin(fragment: string): SocialLoginResult {
-  const pending: PendingSocialLogin | null = JSON.parse(sessionStorage.getItem(PENDING_LOGIN_KEY) || 'null')
+  const pending = readPendingLogin()
   sessionStorage.removeItem(PENDING_LOGIN_KEY)
 
   const params = new URLSearchParams(fragment.replace(/^#/, ''))

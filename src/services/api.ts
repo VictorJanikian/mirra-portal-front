@@ -20,7 +20,10 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('mirra_token')
       localStorage.removeItem('mirra_user')
-      router.push({ name: 'Login' })
+      const currentRoute = router.currentRoute.value
+      if (currentRoute.matched.some(route => route.meta.requiresAuth)) {
+        router.push({ name: 'Login', query: { redirect: currentRoute.fullPath } })
+      }
     }
     return Promise.reject(error)
   }
