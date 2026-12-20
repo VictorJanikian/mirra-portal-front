@@ -7,6 +7,7 @@
         :key="provider"
         type="button"
         class="social-login__button"
+        :aria-label="`Continue with ${provider}`"
         @click="start(provider)"
       >
         <svg v-if="provider === 'Google'" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
@@ -28,14 +29,17 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, type PropType } from 'vue'
 import { isSocialLoginEnabled, startSocialLogin } from '@/utils/socialLogin'
-import type { SocialLoginProvider } from '@/types'
+import type { SocialLoginAccount, SocialLoginProvider } from '@/types'
 
 const PROVIDERS: SocialLoginProvider[] = ['Google', 'Microsoft']
 
 export default defineComponent({
   name: 'SocialLoginButtons',
+  props: {
+    account: { type: String as PropType<SocialLoginAccount>, required: true }
+  },
   computed: {
     enabledProviders(): SocialLoginProvider[] {
       return PROVIDERS.filter(isSocialLoginEnabled)
@@ -43,7 +47,7 @@ export default defineComponent({
   },
   methods: {
     start(provider: SocialLoginProvider): void {
-      startSocialLogin(provider)
+      startSocialLogin(provider, this.account, this.$route.query.redirect as string | undefined)
     }
   }
 })
