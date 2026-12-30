@@ -119,11 +119,6 @@ const routes: RouteRecordRaw[] = [
             component: () => import('@/views/profile/ProfilePaymentsView.vue')
           }
         ]
-      },
-      {
-        path: 'settings',
-        name: 'Settings',
-        component: () => import('@/views/SettingsView.vue')
       }
     ]
   },
