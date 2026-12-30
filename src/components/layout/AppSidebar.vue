@@ -277,13 +277,6 @@
         </transition>
       </div>
 
-      <router-link to="/settings" class="sidebar__footer-link">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M8 1v2M8 13v2M1 8h2M13 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M13.1 2.9l-1.4 1.4M4.3 11.7l-1.4 1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-        </svg>
-        Preferences
-      </router-link>
       <button class="sidebar__footer-link sidebar__footer-link--danger" @click="handleLogout">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
