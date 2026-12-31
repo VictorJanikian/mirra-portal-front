@@ -73,7 +73,7 @@
             class="home__empty-btn"
             :class="{ 'home__empty-btn--disabled': !canCreateConfig }"
             :disabled="!canCreateConfig"
-            @click="canCreateConfig && openNewConfig(1)"
+            @click="canCreateConfig && openNewConfig()"
           >
             <SvgIcon v-if="!canCreateConfig" name="lock" :size="12" class="home__lock-icon" />
             Connect site or profile
@@ -96,7 +96,7 @@
                 class="home__new-config-btn"
                 :class="{ 'home__new-config-btn--disabled': !canCreateConfig }"
                 :disabled="!canCreateConfig"
-                @click="canCreateConfig && openNewConfig(1)"
+                @click="canCreateConfig && openNewConfig()"
               >
                 <SvgIcon v-if="!canCreateConfig" name="lock" :size="12" class="home__lock-icon" />
                 {{ canCreateConfig ? '+ New Connection' : 'New Connection' }}
@@ -442,8 +442,8 @@ export default defineComponent({
         this.expandedConfigs.push(id)
       }
     },
-    openNewConfig(platformId: number): void {
-      (this.openNewConfigurationModal as (id: number) => void)(platformId)
+    openNewConfig(): void {
+      (this.openNewConfigurationModal as () => void)()
     },
     openEditConfig(config: Configuration): void {
       this.editConfigId = config.Id
@@ -1186,5 +1186,82 @@ export default defineComponent({
 .expand-leave-from {
   opacity: 1;
   max-height: 600px;
+}
+
+/* Keeps the "new connection" button above the fold on small phones */
+@media (max-width: 600px) {
+  .home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home__header {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .home__stats {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .stat-card {
+    padding: 12px;
+    gap: var(--spacing-sm);
+  }
+
+  .stat-card__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stat-card__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-card__value {
+    font-size: var(--font-size-lg);
+  }
+
+  .stat-card__label {
+    font-size: var(--font-size-xs);
+  }
+
+  .home__empty {
+    order: -1;
+    padding: var(--spacing-md);
+  }
+
+  .home__header,
+  .home__banner {
+    order: -2;
+  }
+
+  .home__empty-icon {
+    display: none;
+  }
+
+  .home__empty p {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .config-item__header {
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+  }
+
+  .config-item__platform-label {
+    display: none;
+  }
+
+  .config-item__details {
+    flex-basis: calc(100% - 20px - var(--spacing-sm));
+  }
+
+  .config-item__actions {
+    margin-left: auto;
+  }
 }
 </style>

@@ -251,4 +251,23 @@ export default defineComponent({
     display: flex;
   }
 }
+
+@media (max-width: 600px) {
+  .app-header {
+    padding: 0 var(--spacing-md);
+    gap: var(--spacing-sm);
+  }
+
+  .app-header__upgrade-btn {
+    margin-right: 0;
+    white-space: nowrap;
+  }
+
+  .app-header__user-name {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 </style>
