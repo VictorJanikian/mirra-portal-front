@@ -1,12 +1,5 @@
 <template>
   <form @submit.prevent="handleSubmit" class="config-form">
-    <BaseSelect
-      v-model="form.PlatformId"
-      label="Platform"
-      :options="platformOptions"
-      :error="errors.PlatformId"
-    />
-
     <!-- Instagram: connected through the official authorization flow -->
     <template v-if="isInstagram">
       <div class="config-form__connect">
@@ -22,7 +15,7 @@
           Connect Instagram
         </BaseButton>
         <BaseButton variant="secondary" @click="$emit('cancel')">
-          Cancel
+          {{ cancelLabel }}
         </BaseButton>
       </div>
     </template>
@@ -65,7 +58,7 @@
           Save
         </BaseButton>
         <BaseButton variant="secondary" @click="$emit('cancel')">
-          Cancel
+          {{ cancelLabel }}
         </BaseButton>
       </div>
     </template>
@@ -75,17 +68,14 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PlatformIcon from '@/components/configuration/PlatformIcon.vue'
 import { useConfigurations } from '@/composables/useConfigurations'
 import { useToast } from '@/composables/useToast'
-import { PLATFORM_WORDPRESS, PLATFORM_INSTAGRAM } from '@/types'
-import type { SelectOption } from '@/types'
+import { PLATFORM_INSTAGRAM } from '@/types'
 
 interface ConfigFormData {
   PlatformName: string
-  PlatformId: string
   Url: string
   Username: string
   Password: string
@@ -93,9 +83,10 @@ interface ConfigFormData {
 
 export default defineComponent({
   name: 'ConfigurationForm',
-  components: { BaseInput, BaseSelect, BaseButton, PlatformIcon },
+  components: { BaseInput, BaseButton, PlatformIcon },
   props: {
-    platformId: { type: Number, default: 0 }
+    platformId: { type: Number, required: true },
+    cancelLabel: { type: String, default: 'Cancel' }
   },
   emits: ['saved', 'cancel'],
   data() {
@@ -103,28 +94,17 @@ export default defineComponent({
       PLATFORM_INSTAGRAM,
       form: {
         PlatformName: '',
-        PlatformId: String(this.platformId || PLATFORM_WORDPRESS),
         Url: '',
         Username: '',
         Password: ''
       } as ConfigFormData,
       errors: {} as Record<string, string>,
-      loading: false,
-      platformOptions: [
-        { value: String(PLATFORM_WORDPRESS), label: 'WordPress' },
-        { value: String(PLATFORM_INSTAGRAM), label: 'Instagram' }
-      ] as SelectOption[]
+      loading: false
     }
   },
   computed: {
     isInstagram(): boolean {
-      return Number(this.form.PlatformId) === PLATFORM_INSTAGRAM
-    }
-  },
-  watch: {
-    platformId(value: number): void {
-      this.form.PlatformId = String(value || PLATFORM_WORDPRESS)
-      this.errors = {}
+      return this.platformId === PLATFORM_INSTAGRAM
     }
   },
   methods: {
@@ -147,7 +127,7 @@ export default defineComponent({
         const { create } = useConfigurations()
         await create({
           ...this.form,
-          PlatformId: Number(this.form.PlatformId),
+          PlatformId: this.platformId,
           Schedulings: []
         })
         this.$emit('saved')
