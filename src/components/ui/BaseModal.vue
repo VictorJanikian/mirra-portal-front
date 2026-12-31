@@ -51,6 +51,7 @@ export default defineComponent({
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
   animation: fadeIn 0.2s ease;
 }
